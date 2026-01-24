@@ -57,6 +57,8 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## To-Do
 
+- [ ] Exportin and importing timelines
+- [ ] Saving data in app (or some kind of cache)
 - [ ] Write comprehensive unit tests
 - [ ] Add mobile support
 - [ ] Add functionality to change category color
