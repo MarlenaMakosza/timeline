@@ -744,9 +744,8 @@ const LifeTimeline = () => {
               <button
                 className="text-sm px-3 py-1 rounded transition-colors bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200"
                 onClick={toggleDarkMode}
-                title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               >
-                {darkMode ? '☀️' : '🌙'}
+                {darkMode ? 'Light' : 'Dark'}
               </button>
               <button
                 className="text-sm text-white bg-green-600 hover:bg-green-700 px-3 py-1 rounded transition-colors"
