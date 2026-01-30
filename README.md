@@ -65,7 +65,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 - [ ] Add functionality to change category color
 - [ ] Add functionality to change category order
 - [ ] Add functionality to change event category
-- [ ] Add functionality to change event name
+- [X] Add functionality to change event name
 - [ ] Add functionality to change category name
 
 ## License

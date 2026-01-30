@@ -97,6 +97,8 @@ const LifeTimeline = () => {
 
   const [hoveredEventId, setHoveredEventId] = useState(null);
   const [hoveredCategoryName, setHoveredCategoryName] = useState(null);
+  const [editingEventId, setEditingEventId] = useState(null);
+  const [editingEventName, setEditingEventName] = useState('');
   const [hoveredEventDetails, setHoveredEventDetails] = useState(null);
   const [isTimelineHovered, setIsTimelineHovered] = useState(false);
   const [dialogPosition, setDialogPosition] = useState({ x: 0, y: 0 });
@@ -240,6 +242,30 @@ const LifeTimeline = () => {
   const deleteEvent = useCallback((eventId) => {
     setEvents((prevEvents) => prevEvents.filter((event) => event.id !== eventId));
     setSelectedEventId(null);
+  }, []);
+
+  const startEditingEvent = useCallback((eventId, currentName) => {
+    setEditingEventId(eventId);
+    setEditingEventName(currentName);
+  }, []);
+
+  const saveEventName = useCallback(() => {
+    if (editingEventId && editingEventName.trim()) {
+      setEvents((prevEvents) =>
+        prevEvents.map((event) =>
+          event.id === editingEventId
+            ? { ...event, name: editingEventName.trim() }
+            : event
+        )
+      );
+    }
+    setEditingEventId(null);
+    setEditingEventName('');
+  }, [editingEventId, editingEventName]);
+
+  const cancelEditingEvent = useCallback(() => {
+    setEditingEventId(null);
+    setEditingEventName('');
   }, []);
 
   const deleteCategory = useCallback((categoryName) => {
@@ -543,7 +569,32 @@ const LifeTimeline = () => {
                             zIndex: hoveredEventId === event.id ? 50 : 1,
                           }}
                         >
-                          {event.name}
+                          {editingEventId === event.id ? (
+                            <input
+                              type="text"
+                              value={editingEventName}
+                              onChange={(e) => setEditingEventName(e.target.value)}
+                              onBlur={saveEventName}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') saveEventName();
+                                if (e.key === 'Escape') cancelEditingEvent();
+                              }}
+                              className="text-xs px-1 py-0 border border-gray-300 dark:border-gray-500 rounded bg-white dark:bg-gray-600 text-gray-900 dark:text-gray-100 min-w-[60px]"
+                              autoFocus
+                              onClick={(e) => e.stopPropagation()}
+                              onMouseDown={(e) => e.stopPropagation()}
+                            />
+                          ) : (
+                            <span
+                              className="cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 px-1 rounded"
+                              onDoubleClick={(e) => {
+                                e.stopPropagation();
+                                startEditingEvent(event.id, event.name);
+                              }}
+                            >
+                              {event.name}
+                            </span>
+                          )}
                         </div>
                         {hoveredEventId === event.id && (
                           <button
@@ -591,11 +642,39 @@ const LifeTimeline = () => {
                         }}
                       >
                         <div
-                          className="flex-grow p-1 text-xs text-black cursor-move w-full h-full 
+                          className="flex-grow p-1 text-xs text-black cursor-move w-full h-full
                             line-clamp-2 overflow-hidden break-words"
-                          onMouseDown={(e) => handleMouseInteraction(e, event.id, 'move')}
+                          onMouseDown={(e) => {
+                            if (editingEventId === event.id) return;
+                            handleMouseInteraction(e, event.id, 'move');
+                          }}
                         >
-                          {event.name}
+                          {editingEventId === event.id ? (
+                            <input
+                              type="text"
+                              value={editingEventName}
+                              onChange={(e) => setEditingEventName(e.target.value)}
+                              onBlur={saveEventName}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') saveEventName();
+                                if (e.key === 'Escape') cancelEditingEvent();
+                              }}
+                              className="text-xs px-1 py-0 border border-gray-300 rounded bg-white text-gray-900 w-full"
+                              autoFocus
+                              onClick={(e) => e.stopPropagation()}
+                              onMouseDown={(e) => e.stopPropagation()}
+                            />
+                          ) : (
+                            <span
+                              className="cursor-pointer"
+                              onDoubleClick={(e) => {
+                                e.stopPropagation();
+                                startEditingEvent(event.id, event.name);
+                              }}
+                            >
+                              {event.name}
+                            </span>
+                          )}
                         </div>
 
                         <div
