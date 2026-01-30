@@ -8,6 +8,25 @@ import { encodeTimelineData, decodeTimelineData, generateShareableUrl } from './
 
 
 const LifeTimeline = () => {
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('timeline-dark-mode');
+      if (saved !== null) return JSON.parse(saved);
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('timeline-dark-mode', JSON.stringify(darkMode));
+  }, [darkMode]);
+
+  const toggleDarkMode = () => setDarkMode(prev => !prev);
 
   const initializeEventsWithRows = (events, existingEvents = []) => {
     const eventsByCategory = {};
@@ -270,7 +289,7 @@ const LifeTimeline = () => {
       timelineMarkers.push(
         <div
           key={`line-${year}`}
-          className="absolute border-l border-gray-300 h-full"
+          className="absolute border-l border-gray-300 dark:border-gray-600 h-full"
           style={{ left: `${dateOffset}px` }}
         />
       );
@@ -278,7 +297,7 @@ const LifeTimeline = () => {
       timelineMarkers.push(
         <span
           key={`year-${year}`}
-          className="absolute text-xs text-gray-500"
+          className="absolute text-xs text-gray-500 dark:text-gray-400"
           style={{
             left: `${labelOffset}px`,
             top: '50%',
@@ -366,11 +385,12 @@ const LifeTimeline = () => {
           return (
             <div
               key={category.name}
-              className="items-center space-x-4 mb-0 category"
+              className="items-center space-x-4 mb-0 category border-gray-100 dark:border-gray-700"
               style={{
                 height: `${50 + ((maxRow + 1) * 45)}px`,
                 position: 'relative',
-                border: '1px solid #f0f0f0',
+                borderWidth: '1px',
+                borderStyle: 'solid',
                 padding: '10px 0'
               }}
               onClick={() =>
@@ -379,8 +399,8 @@ const LifeTimeline = () => {
               onMouseEnter={() => setHoveredCategoryName(category.name)}
               onMouseLeave={() => setHoveredCategoryName(null)}
             >
-              <div className="absolute top-0 left-0 w-full bg-gray-100 p-2 cursor-pointer">
-                <div className="font-bold text-sm text-gray-500">{category.name}</div>
+              <div className="absolute top-0 left-0 w-full bg-gray-100 dark:bg-gray-700 p-2 cursor-pointer transition-colors duration-300">
+                <div className="font-bold text-sm text-gray-500 dark:text-gray-300">{category.name}</div>
               </div>
 
 
@@ -430,7 +450,7 @@ const LifeTimeline = () => {
                         />
                         {/* Always show the label */}
                         <div
-                          className="text-xs mt-2 absolute whitespace-nowrap bg-white px-1 rounded shadow-sm"
+                          className="text-xs mt-2 absolute whitespace-nowrap bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-1 rounded shadow-sm transition-colors duration-300"
                           style={{
                             left: '50%',
                             transform: 'translateX(-50%)',
@@ -443,7 +463,7 @@ const LifeTimeline = () => {
                         </div>
                         {hoveredEventId === event.id && (
                           <button
-                            className="text-gray-500 hover:text-red-600 text-xs absolute"
+                            className="text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 text-xs absolute"
                             style={{
                               left: '50%',
                               transform: 'translateX(-50%)',
@@ -505,7 +525,7 @@ const LifeTimeline = () => {
 
                         {hoveredEventId === event.id && (
                           <button
-                            className="absolute top-1 right-1 text-gray-500 hover:text-red-600 text-xs"
+                            className="absolute top-1 right-1 text-gray-500 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 text-xs"
                             onClick={(e) => {
                               e.stopPropagation();
                               deleteEvent(event.id);
@@ -523,7 +543,7 @@ const LifeTimeline = () => {
               {hoveredCategoryName === category.name && (
                 <>
                   <button
-                    className="absolute top-1 right-1 text-gray-500 hover:text-red-600 text-xs w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded"
+                    className="absolute top-1 right-1 text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 text-xs w-6 h-6 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
                     onClick={(e) => {
                       e.stopPropagation();
                       setCategoryToDelete(category.name); // Changed from deleteCategory(category.name)
@@ -532,7 +552,7 @@ const LifeTimeline = () => {
                     ✕
                   </button>
                   <button
-                    className="absolute top-1 right-7 text-gray-500 hover:text-blue-600 text-2xl w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded"
+                    className="absolute top-1 right-7 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-2xl w-6 h-6 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
                     onClick={(e) => handleAddEventClick(e, category.name)}
                     style={{ opacity: hoveredCategoryName === category.name ? 1 : 0 }}
                   >
@@ -549,10 +569,10 @@ const LifeTimeline = () => {
 
   return (
     <div
-      className="flex justify-center items-center min-h-screen p-4"
+      className="flex justify-center items-center min-h-screen p-4 bg-white dark:bg-gray-900 transition-colors duration-300"
       style={{ width: '100vw' }}
     >
-      <TouchDeviceWarning />
+      <TouchDeviceWarning darkMode={darkMode} />
       <a
         className="github-fork-ribbon right-top fixed"
         href="https://github.com/mxmws/timeline"
@@ -566,19 +586,19 @@ const LifeTimeline = () => {
 
         {/* Delete All Events Confirmation Modal */}
         {showDeleteConfirmation && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-xl">
-              <h2 className="text-xl mb-4">Confirm Delete</h2>
-              <p className="mb-4">Are you sure you want to delete all events? This action cannot be undone.</p>
+          <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex items-center justify-center z-50">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl">
+              <h2 className="text-xl mb-4 text-gray-900 dark:text-gray-100">Confirm Delete</h2>
+              <p className="mb-4 text-gray-700 dark:text-gray-300">Are you sure you want to delete all events? This action cannot be undone.</p>
               <div className="flex items-center mb-4">
                 <input
                   type="checkbox"
                   id="keepCategories"
                   checked={keepCategories}
                   onChange={(e) => setKeepCategories(e.target.checked)}
-                  className="mr-2"
+                  className="mr-2 accent-blue-500"
                 />
-                <label htmlFor="keepCategories">Keep categories</label>
+                <label htmlFor="keepCategories" className="text-gray-700 dark:text-gray-300">Keep categories</label>
               </div>
               <div className="flex justify-between">
                 <button
@@ -592,7 +612,7 @@ const LifeTimeline = () => {
                     setShowDeleteConfirmation(false);
                     setKeepCategories(true); // Reset to default when canceling
                   }}
-                  className="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded"
+                  className="bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500 text-black dark:text-white px-4 py-2 rounded"
                 >
                   Cancel
                 </button>
@@ -603,10 +623,10 @@ const LifeTimeline = () => {
 
         {/* Delete Category Confirmation Modal */}
         {categoryToDelete && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-xl">
-              <h2 className="text-xl mb-4">Confirm Delete Category</h2>
-              <p className="mb-4">Are you sure you want to delete the category "{categoryToDelete}"? This will also delete all events in this category and cannot be undone.</p>
+          <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex items-center justify-center z-50">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl">
+              <h2 className="text-xl mb-4 text-gray-900 dark:text-gray-100">Confirm Delete Category</h2>
+              <p className="mb-4 text-gray-700 dark:text-gray-300">Are you sure you want to delete the category "{categoryToDelete}"? This will also delete all events in this category and cannot be undone.</p>
               <div className="flex justify-between">
                 <button
                   onClick={() => deleteCategory(categoryToDelete)}
@@ -616,7 +636,7 @@ const LifeTimeline = () => {
                 </button>
                 <button
                   onClick={() => setCategoryToDelete(null)}
-                  className="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded"
+                  className="bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500 text-black dark:text-white px-4 py-2 rounded"
                 >
                   Cancel
                 </button>
@@ -628,7 +648,7 @@ const LifeTimeline = () => {
 
 
 
-        <div className="bg-gray-100 p-4 mb-4 rounded-lg">
+        <div className="bg-gray-100 dark:bg-gray-800 p-4 mb-4 rounded-lg transition-colors duration-300">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-4">
               {[
@@ -636,17 +656,17 @@ const LifeTimeline = () => {
                 { label: 'End Year', value: endYear, type: 'end' },
               ].map(({ label, value, type }) => (
                 <div key={label} className="flex flex-col items-center mx-4">
-                  <span className="text-sm mb-1">{label}</span>
+                  <span className="text-sm mb-1 text-gray-700 dark:text-gray-300">{label}</span>
                   <div className="flex items-center space-x-2">
                     <button
-                      className="px-3 py-1 text-sm text-white bg-gray-800 hover:bg-gray-700 rounded transition-colors"
+                      className="px-3 py-1 text-sm text-white bg-gray-800 dark:bg-gray-600 hover:bg-gray-700 dark:hover:bg-gray-500 rounded transition-colors"
                       onClick={() => adjustYear(type, -1)}
                     >
                       -
                     </button>
-                    <span className="px-3 py-1 text-sm border rounded">{value}</span>
+                    <span className="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{value}</span>
                     <button
-                      className="px-3 py-1 text-sm text-white bg-gray-800 hover:bg-gray-700 rounded transition-colors"
+                      className="px-3 py-1 text-sm text-white bg-gray-800 dark:bg-gray-600 hover:bg-gray-700 dark:hover:bg-gray-500 rounded transition-colors"
                       onClick={() => adjustYear(type, 1)}
                     >
                       +
@@ -657,20 +677,27 @@ const LifeTimeline = () => {
 
             {hoveredEventDetails ? (
               <div className="text-center">
-                <div className="font-semibold">{hoveredEventDetails.name}</div>
-                <div>
+                <div className="font-semibold text-gray-900 dark:text-gray-100">{hoveredEventDetails.name}</div>
+                <div className="text-gray-700 dark:text-gray-300">
                   {hoveredEventDetails.endDate
                     ? `${hoveredEventDetails.startDate} - ${hoveredEventDetails.endDate}`
                     : hoveredEventDetails.startDate}
                 </div>
               </div>
             ) : (
-              <div className="text-center text-gray-500">Hover over an event to see details</div>
+              <div className="text-center text-gray-500 dark:text-gray-400">Hover over an event to see details</div>
             )}
 
             <div className="flex space-x-2">
               <button
-                className="text-sm text-white bg-gray-800 hover:bg-gray-700 px-3 py-1 rounded transition-colors"
+                className="text-sm px-3 py-1 rounded transition-colors bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200"
+                onClick={toggleDarkMode}
+                title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {darkMode ? '☀️' : '🌙'}
+              </button>
+              <button
+                className="text-sm text-white bg-gray-800 dark:bg-gray-600 hover:bg-gray-700 dark:hover:bg-gray-500 px-3 py-1 rounded transition-colors"
                 onClick={handleShare}
               >
                 Share Timeline
@@ -700,12 +727,12 @@ const LifeTimeline = () => {
 
         <div
           ref={containerRef}
-          className="border rounded-lg relative w-full"
+          className="border border-gray-200 dark:border-gray-700 rounded-lg relative w-full bg-white dark:bg-gray-800 transition-colors duration-300"
           style={{ height: '800px' }}
           onMouseEnter={() => setIsTimelineHovered(true)}
           onMouseLeave={() => setIsTimelineHovered(false)}
         >
-          <div className="relative h-8 border-b border-gray-300 w-full">
+          <div className="relative h-8 border-b border-gray-300 dark:border-gray-600 w-full">
             {containerWidth > 0 && renderTimelineMarkers()}
           </div>
 
@@ -718,7 +745,7 @@ const LifeTimeline = () => {
           {/* Add Event Input */}
           {showInput && (
             <div
-              className="absolute p-4 w-64 bg-white shadow-lg rounded z-50"
+              className="absolute p-4 w-64 bg-white dark:bg-gray-800 shadow-lg rounded z-50 transition-colors duration-300"
               style={{
                 left: `${dialogPosition.x}px`,
                 top: `${dialogPosition.y}px`,
@@ -739,7 +766,7 @@ const LifeTimeline = () => {
                   }
                 }}
                 placeholder="Event Name"
-                className="border p-2 rounded w-full"
+                className="border border-gray-300 dark:border-gray-600 p-2 rounded w-full bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
               />
 
               <div className="flex items-center mb-2">
@@ -753,15 +780,15 @@ const LifeTimeline = () => {
                       hasDuration: e.target.checked
                     })
                   }
-                  className="mr-2"
+                  className="mr-2 accent-blue-500"
                 />
-                <label htmlFor="hasDuration">Event has duration</label>
+                <label htmlFor="hasDuration" className="text-gray-700 dark:text-gray-300">Event has duration</label>
               </div>
 
               <div className="flex space-x-2 mt-2">
                 <button
                   onClick={() => addEvent(showInput)}
-                  className="flex-grow bg-blue-500 text-white p-2 rounded"
+                  className="flex-grow bg-blue-500 hover:bg-blue-600 text-white p-2 rounded"
                 >
                   Add Event
                 </button>
@@ -770,7 +797,7 @@ const LifeTimeline = () => {
                     setShowInput(null);
                     setNewEvent({ name: '', category: '', hasDuration: true });
                   }}
-                  className="flex-grow bg-gray-300 text-black p-2 rounded"
+                  className="flex-grow bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500 text-black dark:text-white p-2 rounded"
                 >
                   Cancel
                 </button>
@@ -781,7 +808,7 @@ const LifeTimeline = () => {
           {/* Add Category Button */}
           <div className="absolute bottom-4 right-8">
             <button
-              className={`text-white bg-gray-800 hover:text-blue-600 text-2xl w-8 h-8 flex items-center justify-center hover:bg-gray-700 rounded transition-opacity duration-200 ${isTimelineHovered ? 'opacity-100' : 'opacity-0'}`}
+              className={`text-white bg-gray-800 dark:bg-gray-600 hover:text-blue-400 text-2xl w-8 h-8 flex items-center justify-center hover:bg-gray-700 dark:hover:bg-gray-500 rounded transition-opacity duration-200 ${isTimelineHovered ? 'opacity-100' : 'opacity-0'}`}
               onClick={() => setIsAddingCategory(true)}
               aria-label="Add Category"
             >
@@ -791,9 +818,9 @@ const LifeTimeline = () => {
 
           {/* New Category Input Modal */}
           {isAddingCategory && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-              <div className="bg-white p-6 rounded-lg shadow-xl">
-                <h2 className="text-xl mb-4">Add New Category</h2>
+            <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex items-center justify-center z-50">
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl">
+                <h2 className="text-xl mb-4 text-gray-900 dark:text-gray-100">Add New Category</h2>
                 <input
                   type="text"
                   value={newCategoryName}
@@ -804,12 +831,12 @@ const LifeTimeline = () => {
                     }
                   }}
                   placeholder="Enter category name"
-                  className="border p-2 rounded w-full mb-4"
+                  className="border border-gray-300 dark:border-gray-600 p-2 rounded w-full mb-4 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
                 />
                 <div className="flex justify-between">
                   <button
                     onClick={addCategory}
-                    className="bg-blue-500 text-white p-2 rounded mr-2"
+                    className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded mr-2"
                   >
                     Add
                   </button>
@@ -818,7 +845,7 @@ const LifeTimeline = () => {
                       setIsAddingCategory(false);
                       setNewCategoryName('');
                     }}
-                    className="bg-gray-300 text-black p-2 rounded"
+                    className="bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500 text-black dark:text-white p-2 rounded"
                   >
                     Cancel
                   </button>
