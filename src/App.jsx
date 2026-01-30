@@ -67,10 +67,27 @@ const LifeTimeline = () => {
 
     return processedEvents;
   };
-  const [events, setEvents] = useState(() => initializeEventsWithRows(EXAMPLE_EVENTS));
-  const [categories, setCategories] = useState(CATEGORIES);
-  const [startYear, setStartYear] = useState(new Date().getFullYear() - 7);
-  const [endYear, setEndYear] = useState(new Date().getFullYear());
+
+  const loadFromLocalStorage = () => {
+    try {
+      const saved = localStorage.getItem('timeline-data');
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    } catch (e) {
+      console.error('Failed to load from localStorage:', e);
+    }
+    return null;
+  };
+
+  const savedData = loadFromLocalStorage();
+
+  const [events, setEvents] = useState(() =>
+    savedData?.events ? initializeEventsWithRows(savedData.events) : initializeEventsWithRows(EXAMPLE_EVENTS)
+  );
+  const [categories, setCategories] = useState(savedData?.categories || CATEGORIES);
+  const [startYear, setStartYear] = useState(savedData?.startYear || new Date().getFullYear() - 7);
+  const [endYear, setEndYear] = useState(savedData?.endYear || new Date().getFullYear());
   const [newEvent, setNewEvent] = useState({ name: '', category: '', hasDuration: true });
   const [showInput, setShowInput] = useState(null);
   const [selectedEventId, setSelectedEventId] = useState(null);
@@ -87,6 +104,21 @@ const LifeTimeline = () => {
   const [categoryToDelete, setCategoryToDelete] = useState(null);
   const [keepCategories, setKeepCategories] = useState(true);
   const [shareUrl, setShareUrl] = useState('');
+
+  // Auto-save to localStorage
+  useEffect(() => {
+    const dataToSave = {
+      events,
+      categories,
+      startYear,
+      endYear
+    };
+    try {
+      localStorage.setItem('timeline-data', JSON.stringify(dataToSave));
+    } catch (e) {
+      console.error('Failed to save to localStorage:', e);
+    }
+  }, [events, categories, startYear, endYear]);
 
   const adjustYear = (type, increment) => {
     if (type === 'start') {
