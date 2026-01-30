@@ -1,5 +1,5 @@
 import TouchDeviceWarning from './TouchDeviceWarning';
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { CATEGORIES, EXAMPLE_EVENTS, PLEASANT_COLORS } from './constants';
 import { useTimelineInteractions } from './hooks';
 import { formatDate, getTextWidth, checkOverlap } from './utils';
@@ -251,6 +251,8 @@ const LifeTimeline = () => {
     }
   }, []);
 
+  const fileInputRef = useRef(null);
+
   const handleShare = () => {
     const timelineData = {
       events,
@@ -266,6 +268,56 @@ const LifeTimeline = () => {
     navigator.clipboard.writeText(url)
       .then(() => alert('Share URL copied to clipboard!'))
       .catch(() => alert('Failed to copy URL. The share URL has been generated but could not be copied automatically.'));
+  };
+
+  const handleExport = () => {
+    const timelineData = {
+      events,
+      categories,
+      startYear,
+      endYear,
+      exportedAt: new Date().toISOString()
+    };
+
+    const blob = new Blob([JSON.stringify(timelineData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `timeline-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImport = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+
+        if (!data.events || !data.categories) {
+          alert('Invalid timeline file format');
+          return;
+        }
+
+        setEvents(initializeEventsWithRows(data.events));
+        setCategories(data.categories);
+        if (data.startYear) setStartYear(data.startYear);
+        if (data.endYear) setEndYear(data.endYear);
+
+        alert('Timeline imported successfully!');
+      } catch (err) {
+        alert('Error reading file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+
+    // Reset input so the same file can be imported again
+    event.target.value = '';
   };
 
   const calculateEndDate = (startMonth, duration) => {
@@ -697,10 +749,31 @@ const LifeTimeline = () => {
                 {darkMode ? '☀️' : '🌙'}
               </button>
               <button
+                className="text-sm text-white bg-green-600 hover:bg-green-700 px-3 py-1 rounded transition-colors"
+                onClick={handleExport}
+                title="Export timeline to JSON file"
+              >
+                Export
+              </button>
+              <button
+                className="text-sm text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors"
+                onClick={() => fileInputRef.current?.click()}
+                title="Import timeline from JSON file"
+              >
+                Import
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json"
+                onChange={handleImport}
+                className="hidden"
+              />
+              <button
                 className="text-sm text-white bg-gray-800 dark:bg-gray-600 hover:bg-gray-700 dark:hover:bg-gray-500 px-3 py-1 rounded transition-colors"
                 onClick={handleShare}
               >
-                Share Timeline
+                Share
               </button>
               <button
                 className="text-sm text-white px-3 py-1 rounded transition-colors"
@@ -715,7 +788,7 @@ const LifeTimeline = () => {
                 onMouseOver={e => e.currentTarget.style.backgroundColor = '#B73C2D'}
                 onMouseOut={e => e.currentTarget.style.backgroundColor = '#D14836'}
               >
-                Delete All Events
+                Delete All
               </button>
             </div>
           </div>
