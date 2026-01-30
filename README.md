@@ -57,8 +57,9 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## To-Do
 
-- [ ] Exportin and importing timelines
-- [ ] Saving data in app (or some kind of cache)
+- [X] Dark mode
+- [X] Exportin and importing timelines
+- [X] Saving data in app (or some kind of cache)
 - [ ] Write comprehensive unit tests
 - [ ] Add mobile support
 - [ ] Add functionality to change category color
